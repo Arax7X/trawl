@@ -21,7 +21,7 @@ npm run test:e2e   # loads the extension in Chrome and tests it end to end
 npm run pack && npm run lint:firefox   # builds both packages and checks the Firefox one
 ```
 
-The end-to-end suite needs Chrome for Testing or Chromium, because branded Google Chrome no longer loads unpacked extensions from the command line. Install it with `npx @puppeteer/browsers install chrome@stable` and set `CHROME_PATH` to the path it prints. To refresh the README screenshots and the store images in `store/`, run `SCREENSHOTS=1 npm run test:e2e`.
+The end-to-end suite needs Chrome for Testing or Chromium, because branded Google Chrome no longer loads unpacked extensions from the command line. Install it with `npx @puppeteer/browsers install chrome@stable` and set `CHROME_PATH` to the path it prints. To refresh the screenshots in `docs/` and the store images in `store/`, run `SCREENSHOTS=1 npm run test:e2e`.
 
 ## Guidelines
 

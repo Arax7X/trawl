@@ -15,6 +15,7 @@ import puppeteer from 'puppeteer-core';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const fixture = join(here, 'fixture');
+if (process.env.SCREENSHOTS) mkdirSync(join(root, 'docs'), { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf' };
