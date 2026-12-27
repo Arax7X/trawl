@@ -76,3 +76,8 @@ test('toLinks lists real links only', () => {
     'https://x.com/a.jpg\nhttps://x.com/b.mp4'
   );
 });
+
+test('uniqueNames never repeats a name that already looks numbered', () => {
+  const names = uniqueNames(['a.jpg', 'a.jpg', 'a (2).jpg']);
+  assert.equal(new Set(names).size, 3);
+});

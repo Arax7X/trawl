@@ -64,14 +64,17 @@ export function fileNameFor(item, index, mime) {
 
 /** Makes names unique: photo.jpg, photo (2).jpg, photo (3).jpg */
 export function uniqueNames(names) {
-  const seen = new Map();
+  const taken = new Set();
+  const next = new Map();
   return names.map((name) => {
-    const key = name.toLowerCase();
-    const count = (seen.get(key) || 0) + 1;
-    seen.set(key, count);
-    if (count === 1) return name;
     const dot = name.lastIndexOf('.');
-    return dot > 0 ? `${name.slice(0, dot)} (${count})${name.slice(dot)}` : `${name} (${count})`;
+    const [stem, ext] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+    let count = next.get(name.toLowerCase()) || 1;
+    let candidate = name;
+    while (taken.has(candidate.toLowerCase())) candidate = `${stem} (${++count})${ext}`;
+    next.set(name.toLowerCase(), count);
+    taken.add(candidate.toLowerCase());
+    return candidate;
   });
 }
 
