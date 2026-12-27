@@ -29,3 +29,8 @@ test('createZip writes valid headers and directory', () => {
 test('empty zip is just the end record', () => {
   assert.equal(createZip([]).length, 22);
 });
+
+test('createZip refuses what the format cannot hold', () => {
+  const many = Array.from({ length: 0xffff }, (_, i) => ({ name: String(i), data: new Uint8Array() }));
+  assert.throws(() => createZip(many), /Too many/);
+});

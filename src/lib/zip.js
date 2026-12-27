@@ -35,6 +35,10 @@ export function createZip(files, date = new Date()) {
   const centrals = [];
   let offset = 0;
 
+  if (files.length > 0xfffe) throw new Error('Too many files for one zip; save fewer at a time.');
+  const total = files.reduce((sum, file) => sum + file.data.length, 0);
+  if (total > 0xf0000000) throw new Error('Too large for one zip; save fewer files at a time.');
+
   for (const file of files) {
     const name = encoder.encode(file.name);
     const data = file.data;
