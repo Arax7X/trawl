@@ -25,7 +25,7 @@ export function sanitize(part) {
       .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-')
       .replace(/\s+/g, ' ')
       .replace(/^[.\s-]+|[.\s-]+$/g, '')
-      .slice(0, 80) || 'file'
+      .replace(/^(.{0,80}).*$/su, '$1') || 'file'
   );
   return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(clean) ? `_${clean}` : clean;
 }

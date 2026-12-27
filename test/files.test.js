@@ -87,3 +87,8 @@ test('sanitize renames reserved Windows names', () => {
   assert.equal(sanitize('nul.backup'), '_nul.backup');
   assert.equal(sanitize('console'), 'console');
 });
+
+test('sanitize shortens by whole characters', () => {
+  const name = sanitize('a'.repeat(79) + '\u{1F600}\u{1F600}');
+  assert.equal(name, 'a'.repeat(79) + '\u{1F600}');
+});
