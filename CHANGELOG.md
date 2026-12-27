@@ -71,5 +71,4 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 [0.5.0]: https://github.com/Arax7X/trawl/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Arax7X/trawl/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Arax7X/trawl/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/Arax7X/trawl/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/Arax7X/trawl/releases/tag/v0.1.0
+[0.2.0]: https://github.com/Arax7X/trawl/releases/tag/v0.2.0
