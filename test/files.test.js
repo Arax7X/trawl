@@ -81,3 +81,9 @@ test('uniqueNames never repeats a name that already looks numbered', () => {
   const names = uniqueNames(['a.jpg', 'a.jpg', 'a (2).jpg']);
   assert.equal(new Set(names).size, 3);
 });
+
+test('sanitize renames reserved Windows names', () => {
+  assert.equal(sanitize('CON'), '_CON');
+  assert.equal(sanitize('nul.backup'), '_nul.backup');
+  assert.equal(sanitize('console'), 'console');
+});

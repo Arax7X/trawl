@@ -20,13 +20,14 @@ const MIME_EXT = {
 const DEFAULT_EXT = { image: 'jpg', video: 'mp4', audio: 'mp3', document: 'bin' };
 
 export function sanitize(part) {
-  return (
+  const clean = (
     part
       .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-')
       .replace(/\s+/g, ' ')
       .replace(/^[.\s-]+|[.\s-]+$/g, '')
       .slice(0, 80) || 'file'
   );
+  return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(clean) ? `_${clean}` : clean;
 }
 
 export function extFromMime(mime) {
