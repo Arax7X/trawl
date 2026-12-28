@@ -81,6 +81,18 @@ async function fetchBytes(item) {
 }
 
 async function saveZip() {
+  try {
+    await buildZip();
+  } catch (err) {
+    console.warn('Trawl: ZIP failed', err);
+    job(`Couldn't save the ZIP: ${err.message}`, 0);
+  } finally {
+    state.busy = false;
+    updateActions();
+  }
+}
+
+async function buildZip() {
   const items = selectedItems();
   if (!items.length) return;
   const needsHosts = items.some((i) => !i.url.startsWith('data:'));
@@ -117,8 +129,6 @@ async function saveZip() {
   const kept = items.map((item, i) => ({ item, res: results[i], i })).filter((x) => x.res);
   if (!kept.length) {
     job('Every file failed to fetch, so no ZIP was made.', 0);
-    state.busy = false;
-    updateActions();
     return;
   }
 
@@ -136,8 +146,6 @@ async function saveZip() {
   setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
   const mb = (zip.length / 1048576).toFixed(1);
   job(`ZIP saved · ${kept.length} files · ${mb} MB${failed ? ` · ${failed} skipped` : ''}`, 1);
-  state.busy = false;
-  updateActions();
 }
 
 /** The selection, or everything currently shown when nothing is selected. */
@@ -183,6 +191,8 @@ async function exportCsv() {
 async function rescan() {
   try {
     state.scan = await scanTab(tabId);
+    const present = new Set(state.scan.items.map((i) => i.url));
+    state.selected = new Set([...state.selected].filter((url) => present.has(url)));
     job(null);
   } catch {
     job('That tab is closed or changed, so the last scan is shown.', 0);
