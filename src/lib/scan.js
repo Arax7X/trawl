@@ -89,10 +89,12 @@ export function scanPage() {
       const lazy = img.getAttribute(attr);
       if (lazy) add(lazy, 'image', { alt: img.alt, source: 'lazy' });
     }
+    const lazyBig = largestFromSrcset(img.getAttribute('data-srcset'));
+    if (lazyBig) add(lazyBig, 'image', { alt: img.alt, source: 'lazy' });
   }
 
-  for (const source of document.querySelectorAll('picture source[srcset]')) {
-    const big = largestFromSrcset(source.getAttribute('srcset'));
+  for (const source of document.querySelectorAll('picture source[srcset], picture source[data-srcset]')) {
+    const big = largestFromSrcset(source.getAttribute('srcset') || source.getAttribute('data-srcset'));
     if (big) add(big, 'image', { source: 'picture' });
   }
 

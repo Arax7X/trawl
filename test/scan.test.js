@@ -24,3 +24,15 @@ test('keeps commas that are part of an address', () => {
   const found = scanSrcset('cdn/w_10,h_20/a.jpg 100w, cdn/w_30,h_40/a.jpg 300w');
   assert.ok(found.includes('https://site.test/cdn/w_30,h_40/a.jpg'));
 });
+
+test('finds the largest image a lazy loader has not swapped in yet', () => {
+  const img = {
+    alt: '',
+    src: 'https://site.test/blank.gif',
+    hasAttribute: () => false,
+    getAttribute: (name) => (name === 'data-srcset' ? 's.jpg 400w, l.jpg 1600w' : null)
+  };
+  globalThis.document = { images: [img], baseURI: 'https://site.test/', title: '', body: null, querySelectorAll: () => [] };
+  globalThis.location = { href: 'https://site.test/' };
+  assert.ok(scanPage().items.some((item) => item.url === 'https://site.test/l.jpg'));
+});

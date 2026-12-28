@@ -6,6 +6,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 ### Fixed
 
+- Images that a page only loads on scroll through `data-srcset` are found at their largest size.
 - Downloads no longer fail when a file name in the address holds invisible characters or starts with `~`.
 - An image served by an address such as `image.php?id=7` is saved as `.jpg`, not as `.php`.
 - In the gallery, a ZIP that cannot be saved now says why instead of leaving the buttons stuck, and rescanning forgets files that left the page.
