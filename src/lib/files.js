@@ -17,6 +17,9 @@ const MIME_EXT = {
   'application/pdf': 'pdf'
 };
 
+// Addresses of scripts that hand out files: the ending says nothing about the file.
+const SCRIPT_EXT = new Set(['php', 'asp', 'aspx', 'ashx', 'cgi', 'jsp', 'do', 'action']);
+
 const DEFAULT_EXT = { image: 'jpg', video: 'mp4', audio: 'mp3', document: 'bin' };
 
 export function sanitize(part) {
@@ -57,6 +60,7 @@ export function fileNameFor(item, index, mime) {
     } else {
       base = last;
     }
+    if (SCRIPT_EXT.has(ext)) ext = '';
     ext = extFromMime(mime) || ext || DEFAULT_EXT[item.kind] || 'bin';
     if (!base) base = `${item.kind}-${index + 1}`;
   }

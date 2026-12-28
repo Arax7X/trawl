@@ -92,3 +92,8 @@ test('sanitize shortens by whole characters', () => {
   const name = sanitize('a'.repeat(79) + '\u{1F600}\u{1F600}');
   assert.equal(name, 'a'.repeat(79) + '\u{1F600}');
 });
+
+test('a script address is not saved with the script ending', () => {
+  assert.equal(fileNameFor({ url: 'https://x.com/image.php?id=7', kind: 'image' }, 0), 'image.jpg');
+  assert.equal(fileNameFor({ url: 'https://x.com/get.aspx', kind: 'document' }, 0, 'application/pdf'), 'get.pdf');
+});
