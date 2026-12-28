@@ -25,9 +25,11 @@ const DEFAULT_EXT = { image: 'jpg', video: 'mp4', audio: 'mp3', document: 'bin' 
 export function sanitize(part) {
   const clean = (
     part
+      // Chrome refuses a file name with invisible formatting characters.
+      .replace(/\p{Cf}+/gu, '')
       .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-')
       .replace(/\s+/g, ' ')
-      .replace(/^[.\s-]+|[.\s-]+$/g, '')
+      .replace(/^[.\s~-]+|[.\s~-]+$/g, '')
       .replace(/^(.{0,80}).*$/su, '$1') || 'file'
   );
   return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(clean) ? `_${clean}` : clean;

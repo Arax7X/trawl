@@ -97,3 +97,9 @@ test('a script address is not saved with the script ending', () => {
   assert.equal(fileNameFor({ url: 'https://x.com/image.php?id=7', kind: 'image' }, 0), 'image.jpg');
   assert.equal(fileNameFor({ url: 'https://x.com/get.aspx', kind: 'document' }, 0, 'application/pdf'), 'get.pdf');
 });
+
+test('sanitize drops what the browser refuses in a file name', () => {
+  assert.equal(sanitize('photo\u200e\u202e of the day\ufeff'), 'photo of the day');
+  assert.equal(sanitize('~draft~'), 'draft');
+  assert.equal(sanitize('a~b'), 'a~b');
+});
