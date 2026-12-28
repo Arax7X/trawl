@@ -63,8 +63,9 @@ export function scanPage() {
     if (!srcset) return null;
     let best = null;
     let bestScore = -1;
-    for (const part of srcset.split(/,\s+(?=\S)/)) {
-      const [url, descriptor = '1x'] = part.trim().split(/\s+/);
+    // Addresses may contain commas, and the space after a separating comma is optional.
+    for (const [, url, rest] of srcset.matchAll(/[\s,]*(\S*[^\s,])(,+|\s+[^,]*)?/g)) {
+      const descriptor = (rest || '').replace(/,/g, '').trim() || '1x';
       const n = parseFloat(descriptor) || 1;
       const score = descriptor.endsWith('w') ? n : n * 1000;
       if (score > bestScore) {

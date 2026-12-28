@@ -6,6 +6,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 ### Fixed
 
+- The largest image is found when a page writes `srcset` without spaces after the commas.
 - Repeated names stay unique, reserved Windows names are renamed, long names are cut between characters, and oversized zips are refused.
 
 ## [0.7.0] - 2026-12-26
