@@ -169,6 +169,15 @@ try {
     assert.match(await gallery.$eval('#job-text', (e) => e.textContent), /Copied \d+ links/);
   });
 
+  await step('popup says when a page cannot be scanned', async () => {
+    const popup = await browser.newPage();
+    // Opened as a tab, the popup's active tab is itself, which scripts may not read.
+    await popup.goto(extUrl('popup.html'), { waitUntil: 'networkidle0' });
+    await sleep(500);
+    assert.match(await popup.$eval('#empty', (e) => e.textContent), /can't be scanned/);
+    await popup.close();
+  });
+
   await step('popup works with the keyboard', async () => {
     const popup = await browser.newPage();
     await popup.setViewport({ width: 400, height: 600 });

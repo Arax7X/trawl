@@ -37,7 +37,9 @@ function render() {
   const items = visible();
   renderGrid($('grid'), items, state.selected, toggle);
   $('empty').hidden = items.length > 0;
-  $('empty').textContent = state.scan
+  $('empty').textContent = state.scan?.blocked
+    ? "This page can't be scanned (browser pages and the Web Store are off-limits to extensions)."
+    : state.scan
     ? state.scan.items.length
       ? 'Nothing matches these filters.'
       : 'No media found on this page.'
@@ -66,9 +68,7 @@ async function scan() {
   try {
     state.scan = await scanTab(state.tab.id);
   } catch (err) {
-    state.scan = { items: [], pageUrl: state.tab.url, title: state.tab.title };
-    $('empty').hidden = false;
-    $('empty').textContent = "This page can't be scanned (browser pages and the Web Store are off-limits to extensions).";
+    state.scan = { items: [], pageUrl: state.tab.url, title: state.tab.title, blocked: true };
     console.warn(err);
   }
   $('page-title').textContent = state.scan.title || state.tab.title || 'Untitled page';
