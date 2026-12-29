@@ -36,3 +36,17 @@ test('finds the largest image a lazy loader has not swapped in yet', () => {
   globalThis.location = { href: 'https://site.test/' };
   assert.ok(scanPage().items.some((item) => item.url === 'https://site.test/l.jpg'));
 });
+
+test('takes the backslashes out of CSS addresses, so inline SVG stays whole', () => {
+  // What getComputedStyle returns for a background written with quotes inside.
+  const bg = String.raw`url("data:image/svg+xml;utf8,<svg id=\"a\"><rect fill=\"url(\"%23g\")\"/>\a </svg>"), url("b.png")`;
+  const element = {};
+  globalThis.document = { images: [], baseURI: 'https://site.test/', title: '', body: { getElementsByTagName: () => [element] }, querySelectorAll: () => [] };
+  globalThis.location = { href: 'https://site.test/' };
+  globalThis.getComputedStyle = () => ({ backgroundImage: bg });
+  const urls = scanPage().items.map((item) => item.url);
+  assert.equal(urls.length, 2);
+  assert.ok(!urls[0].includes('\\'), urls[0]);
+  assert.ok(urls[0].endsWith('</svg>'), urls[0]);
+  assert.equal(urls[1], 'https://site.test/b.png');
+});

@@ -121,13 +121,21 @@ export function scanPage() {
     add(url, meta.getAttribute('property') === 'og:video' ? 'video' : 'image', { source: 'meta' });
   }
 
+  // Quotes and line breaks come back from CSS with backslashes, as in inline SVG.
+  const unescapeCss = (text) =>
+    text.replace(/\\(?:([0-9a-f]{1,6})[ \t\n]?|\n|(.))/gi, (_, hex, char) =>
+      hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff)) : char || ''
+    );
+
   // CSS background images, capped so huge pages stay fast.
   const elements = document.body ? document.body.getElementsByTagName('*') : [];
   const limit = Math.min(elements.length, 4000);
   for (let i = 0; i < limit; i++) {
     const bg = getComputedStyle(elements[i]).backgroundImage;
     if (!bg || bg === 'none') continue;
-    for (const m of bg.matchAll(/url\((['"]?)(.*?)\1\)/g)) add(m[2], 'image', { source: 'background' });
+    for (const m of bg.matchAll(/url\((?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^)]*))\)/g)) {
+      add(unescapeCss(m[1] ?? m[2] ?? m[3]), 'image', { source: 'background' });
+    }
   }
 
   return {
