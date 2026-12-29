@@ -50,8 +50,12 @@ export function fileNameFor(item, index, mime) {
     base = `${item.kind}-${index + 1}`;
   } else {
     let last = '';
+    let named = '';
     try {
-      last = decodeURIComponent(new URL(item.url).pathname.split('/').filter(Boolean).pop() || '');
+      const url = new URL(item.url);
+      last = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '');
+      // Image servers often name the type only in the query: /media/abc?format=png
+      named = (url.searchParams.get('format') || url.searchParams.get('fm') || '').toLowerCase();
     } catch {
       last = '';
     }
@@ -63,6 +67,8 @@ export function fileNameFor(item, index, mime) {
       base = last;
     }
     if (SCRIPT_EXT.has(ext)) ext = '';
+    if (!ext && Object.values(MIME_EXT).includes(named)) ext = named;
+    else if (!ext && named === 'jpeg') ext = 'jpg';
     ext = extFromMime(mime) || ext || DEFAULT_EXT[item.kind] || 'bin';
     if (!base) base = `${item.kind}-${index + 1}`;
   }

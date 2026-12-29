@@ -103,3 +103,12 @@ test('sanitize drops what the browser refuses in a file name', () => {
   assert.equal(sanitize('~draft~'), 'draft');
   assert.equal(sanitize('a~b'), 'a~b');
 });
+
+test('takes the type from the query when the address has no file ending', () => {
+  const name = (url) => fileNameFor({ url, kind: 'image' }, 0);
+  assert.equal(name('https://pbs.twimg.com/media/Gx1abc?format=png&name=large'), 'Gx1abc.png');
+  assert.equal(name('https://cdn.test/photo-15?fm=webp&w=800'), 'photo-15.webp');
+  assert.equal(name('https://cdn.test/a?format=jpeg'), 'a.jpg');
+  assert.equal(name('https://cdn.test/a?format=json'), 'a.jpg');
+  assert.equal(name('https://cdn.test/a.gif?format=png'), 'a.gif');
+});
