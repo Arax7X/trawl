@@ -98,7 +98,8 @@ export function renderGrid(container, items, selected, onToggle, { autoplay = fa
     };
     card.addEventListener('click', flip);
     card.addEventListener('keydown', (e) => {
-      if (e.key === ' ' || e.key === 'Enter') {
+      // Ctrl/Cmd+Enter is the popup's download shortcut: it must not change the selection first.
+      if ((e.key === ' ' || e.key === 'Enter') && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         flip();
       }

@@ -10,6 +10,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 ### Fixed
 
+- Ctrl/⌘+Enter with a file focused no longer unselects that file just before downloading.
 - The hover Save button saves the largest size listed in an image's `srcset`, not the small copy on screen.
 - Sorting the gallery by name puts photo2 before photo10 and is no longer thrown off by the text after `?` in an address.
 - Save as ZIP skips a file when the site answers with a web page, instead of saving that page under the file's name.

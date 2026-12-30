@@ -194,6 +194,13 @@ try {
     const checked = await popup.$$eval('.card[aria-checked="true"]', (c) => c.length);
     assert.equal(checked, 2);
     assert.equal(await popup.$eval('#download', (b) => b.textContent), 'Download 2');
+    // Ctrl+Enter on a card downloads the selection and leaves that card selected.
+    await popup.keyboard.down('Control');
+    await popup.keyboard.press('Enter');
+    await popup.keyboard.up('Control');
+    await sleep(500);
+    assert.equal(await popup.$$eval('.card[aria-checked="true"]', (c) => c.length), 2);
+    assert.equal(await popup.$eval('#download', (b) => b.textContent), 'Sent 2/2');
     if (process.env.SCREENSHOTS) {
       const height = await popup.evaluate(() => Math.ceil(document.querySelector('footer').getBoundingClientRect().bottom));
       await popup.screenshot({ path: join(root, 'docs/popup.png'), clip: { x: 0, y: 0, width: 400, height } });
