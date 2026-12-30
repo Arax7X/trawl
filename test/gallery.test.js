@@ -41,3 +41,17 @@ test('rescanning drops selected files that are no longer on the page', async () 
   await $('rescan').handlers.click();
   assert.equal($('selected').textContent, '1 selected');
 });
+
+test('a web page sent in place of a file is left out of the ZIP', async () => {
+  onPage = ['data:image/png;base64,CCCC'];
+  await $('rescan').handlers.click();
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('<!DOCTYPE html><p>Please sign in', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  try {
+    $('select-all').handlers.click();
+    await $('zip').handlers.click();
+    assert.match($('job-text').textContent, /Every file failed to fetch/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

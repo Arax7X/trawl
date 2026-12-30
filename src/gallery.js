@@ -77,7 +77,14 @@ function job(text, fraction) {
 async function fetchBytes(item) {
   const res = await fetch(item.url, { credentials: 'include', referrerPolicy: 'no-referrer' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return { data: new Uint8Array(await res.arrayBuffer()), mime: res.headers.get('content-type') };
+  const data = new Uint8Array(await res.arrayBuffer());
+  const mime = res.headers.get('content-type');
+  // A login or "not allowed" page sent with status 200 must not be saved as the picture.
+  // None of the listed file types is HTML, but check the content in case the type is mislabelled.
+  if (/^text\/html/i.test(mime || '') && /^\s*</.test(new TextDecoder().decode(data.subarray(0, 200)))) {
+    throw new Error('got a web page instead of the file');
+  }
+  return { data, mime };
 }
 
 async function saveZip() {

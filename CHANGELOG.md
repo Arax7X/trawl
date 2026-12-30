@@ -10,6 +10,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 ### Fixed
 
+- Save as ZIP skips a file when the site answers with a web page, instead of saving that page under the file's name.
 - Resized images, such as Next.js `/_next/image` addresses, are saved under their own name instead of `image.jpg`.
 - A background image set on the page body itself is found.
 - Links to Wikipedia file pages are no longer listed as images, and GitHub file links save the file, not the web page.
