@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileNameFor, folderFor, sanitize, uniqueNames } from '../src/lib/files.js';
+import { compareNames, fileNameFor, folderFor, sanitize, uniqueNames } from '../src/lib/files.js';
 import { countByKind, filterItems } from '../src/lib/core.js';
 
 test('fileNameFor keeps real names and extensions', () => {
@@ -119,4 +119,10 @@ test('names a resized image after the file inside the address', () => {
   assert.equal(name('https://cdn.test/resize?src=https%3A%2F%2Fa.test%2Fcat.jpg%3Fv%3D2'), 'cat.jpg');
   assert.equal(name('https://site.test/photo.jpg?url=other.png'), 'photo.jpg');
   assert.equal(name('https://site.test/render?url=https%3A%2F%2Fa.test%2Fpage'), 'render.jpg');
+});
+
+test('sorting by name counts numbers and ignores the address around the name', () => {
+  const urls = ['https://a.test/x/photo10.jpg', 'https://z.test/photo2.jpg?from=/q/aaa.png', 'https://b.test/deep/down/apple.jpg'];
+  const sorted = urls.map((url) => ({ url, kind: 'image' })).sort(compareNames);
+  assert.deepEqual(sorted.map((i) => fileNameFor(i, 0)), ['apple.jpg', 'photo2.jpg', 'photo10.jpg']);
 });

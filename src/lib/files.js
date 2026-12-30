@@ -114,3 +114,8 @@ export function folderFor(template, pageUrl, date = new Date()) {
     .map(sanitize)
     .join('/');
 }
+
+/** Orders items by the file name they would get, with photo2 before photo10. */
+export function compareNames(a, b) {
+  return fileNameFor(a, 0).localeCompare(fileNameFor(b, 0), undefined, { numeric: true });
+}

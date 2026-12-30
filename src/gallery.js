@@ -1,5 +1,5 @@
 import { countByKind, downloadItems, filterItems, getScan, hostOf, loadSettings, scanTab } from './lib/core.js';
-import { fileNameFor, folderFor, uniqueNames } from './lib/files.js';
+import { compareNames, fileNameFor, folderFor, uniqueNames } from './lib/files.js';
 import { createZip } from './lib/zip.js';
 import { toCsv, toLinks } from './lib/export.js';
 import { renderChips, renderGrid } from './render.js';
@@ -27,7 +27,7 @@ function visible() {
     hideUnknownSize: state.settings.hideUnknownSize
   });
   if (state.sort === 'size') items.sort((a, b) => b.width * b.height - a.width * a.height);
-  if (state.sort === 'name') items.sort((a, b) => a.url.split('/').pop().localeCompare(b.url.split('/').pop()));
+  if (state.sort === 'name') items.sort(compareNames);
   return items;
 }
 
