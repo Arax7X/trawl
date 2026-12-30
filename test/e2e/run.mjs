@@ -126,6 +126,16 @@ try {
     }
   });
 
+  await step('Shift+click selects a range', async () => {
+    const cards = await gallery.$$('.card');
+    await cards[0].click();
+    await gallery.keyboard.down('Shift');
+    await cards[3].click();
+    await gallery.keyboard.up('Shift');
+    assert.equal(await gallery.$eval('#selected', (e) => e.textContent), '4 selected');
+    await gallery.click('#select-none');
+  });
+
   await step('saves a selection as a valid ZIP', async () => {
     await gallery.click('#select-all');
     await gallery.click('#zip');

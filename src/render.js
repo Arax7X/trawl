@@ -20,10 +20,14 @@ export function renderChips(container, counts, active, onPick) {
   }
 }
 
+/** Where the last plain click was in each grid, so Shift+click can select up to it. */
+const anchors = new WeakMap();
+
 /** Renders one selectable card per item. */
 export function renderGrid(container, items, selected, onToggle, { autoplay = false } = {}) {
   container.textContent = '';
   const frag = document.createDocumentFragment();
+  const cards = [];
   for (const item of items) {
     const card = document.createElement('div');
     const isSelected = selected.has(item.url);
@@ -90,18 +94,35 @@ export function renderGrid(container, items, selected, onToggle, { autoplay = fa
     badge.textContent = sizeLabel(item);
     card.append(badge);
 
-    const flip = () => {
-      onToggle(item);
+    const mark = () => {
       const on = selected.has(item.url);
       card.classList.toggle('selected', on);
       card.setAttribute('aria-checked', String(on));
     };
+    const here = cards.push({ item, mark }) - 1;
+    const flip = (e) => {
+      // With Shift, everything from the last clicked file to this one gets its state.
+      const from = e.shiftKey ? cards.findIndex((c) => c.item.url === anchors.get(container)) : -1;
+      if (from < 0) {
+        onToggle(item);
+        mark();
+        anchors.set(container, item.url);
+        return;
+      }
+      const on = selected.has(cards[from].item.url);
+      for (const c of cards.slice(Math.min(from, here), Math.max(from, here) + 1)) {
+        if (selected.has(c.item.url) !== on) onToggle(c.item);
+        c.mark();
+      }
+    };
+    // Shift+click would otherwise highlight the text of the cards in between.
+    card.addEventListener('mousedown', (e) => e.shiftKey && e.preventDefault());
     card.addEventListener('click', flip);
     card.addEventListener('keydown', (e) => {
       // Ctrl/Cmd+Enter is the popup's download shortcut: it must not change the selection first.
       if ((e.key === ' ' || e.key === 'Enter') && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
-        flip();
+        flip(e);
       }
     });
     frag.append(card);

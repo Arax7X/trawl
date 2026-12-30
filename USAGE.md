@@ -18,7 +18,7 @@ Most "download all images" extensions miss half the page or ask to read every si
 
 1. Click the Trawl icon (or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) on any page.
 2. Filter by type, or search by file name or alt text.
-3. Select what you want and click **Download**, or open the **Gallery** for a bigger view, a minimum-size slider, sorting, **Save as ZIP**, **Copy links** and **Export CSV**.
+3. Select what you want (Shift+click takes everything from your last click to this one) and click **Download**, or open the **Gallery** for a bigger view, a minimum-size slider, sorting, **Save as ZIP**, **Copy links** and **Export CSV**.
 
 **Popup shortcuts**
 
