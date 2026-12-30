@@ -110,8 +110,23 @@ export function scanPage() {
     for (const s of audio.querySelectorAll('source[src]')) add(s.getAttribute('src'), 'audio', { source: 'audio' });
   }
 
+  // Some links that end like a file open a web page about it instead.
+  const fileBehind = (url) => {
+    if (!url) return url;
+    try {
+      const { hostname, pathname } = new URL(url);
+      // MediaWiki sites such as Wikipedia: /wiki/File:Cat.jpg is the page, not the picture.
+      if (/\/wiki\/[^/]*(:|%3a)[^/]*$/i.test(pathname)) return null;
+      // GitHub shows /blob/ addresses as a page; /raw/ is the file itself.
+      if (hostname === 'github.com') return url.replace(/^(https?:\/\/github\.com\/[^/]+\/[^/]+)\/blob\//, '$1/raw/');
+    } catch {
+      return url;
+    }
+    return url;
+  };
+
   for (const link of document.querySelectorAll('a[href]')) {
-    const url = absolute(link.getAttribute('href'));
+    const url = fileBehind(absolute(link.getAttribute('href')));
     const kind = url && kindFromUrl(url);
     if (kind) add(url, kind, { alt: link.textContent.trim(), source: 'link' });
   }

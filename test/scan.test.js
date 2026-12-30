@@ -50,3 +50,22 @@ test('takes the backslashes out of CSS addresses, so inline SVG stays whole', ()
   assert.ok(urls[0].endsWith('</svg>'), urls[0]);
   assert.equal(urls[1], 'https://site.test/b.png');
 });
+
+function scanLinks(hrefs) {
+  const links = hrefs.map((href) => ({ textContent: '', getAttribute: () => href }));
+  globalThis.document = { images: [], baseURI: 'https://site.test/', title: '', body: null, querySelectorAll: (s) => (s === 'a[href]' ? links : []) };
+  globalThis.location = { href: 'https://site.test/' };
+  return scanPage().items.map((item) => item.url);
+}
+
+test('leaves out wiki pages about a file and takes the raw file on GitHub', () => {
+  assert.deepEqual(
+    scanLinks([
+      '/wiki/File:Cat.jpg',
+      'https://de.wikipedia.org/wiki/Datei%3AHund.png',
+      'https://github.com/o/r/blob/main/shot.png',
+      'https://upload.wikimedia.org/wikipedia/commons/a/a9/Cat.jpg'
+    ]),
+    ['https://github.com/o/r/raw/main/shot.png', 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Cat.jpg']
+  );
+});
