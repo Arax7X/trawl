@@ -70,12 +70,12 @@ test('leaves out wiki pages about a file and takes the raw file on GitHub', () =
   );
 });
 
-test('looks inside shadow roots', () => {
+test('finds a background image set on the page body', () => {
   const inner = { alt: '', src: 'https://site.test/shadow.jpg', naturalWidth: 300, naturalHeight: 200, hasAttribute: () => false, getAttribute: () => null };
   const shadow = { querySelectorAll: (s) => (s === 'img' ? [inner] : []) };
   const body = { getElementsByTagName: () => [] };
   globalThis.document = { images: [], baseURI: 'https://site.test/', title: '', body, querySelectorAll: (s) => (s === '*' ? [{ shadowRoot: shadow }] : []) };
   globalThis.location = { href: 'https://site.test/' };
-  globalThis.getComputedStyle = () => ({ backgroundImage: 'none' });
-  assert.deepEqual(scanPage().items.map((item) => item.url), ['https://site.test/shadow.jpg']);
+  globalThis.getComputedStyle = (el) => ({ backgroundImage: el === body ? 'url("paper.png")' : 'none' });
+  assert.deepEqual(scanPage().items.map((item) => item.url), ['https://site.test/shadow.jpg', 'https://site.test/paper.png']);
 });

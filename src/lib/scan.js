@@ -156,9 +156,9 @@ export function scanPage() {
 
   // CSS background images, capped so huge pages stay fast.
   const elements = [
-    ...(document.body ? document.body.getElementsByTagName('*') : []),
+    ...(document.body ? [document.documentElement, document.body, ...document.body.getElementsByTagName('*')] : []),
     ...shadows.flatMap((root) => [...root.querySelectorAll('*')])
-  ];
+  ].filter(Boolean);
   const limit = Math.min(elements.length, 4000);
   for (let i = 0; i < limit; i++) {
     const bg = getComputedStyle(elements[i]).backgroundImage;
