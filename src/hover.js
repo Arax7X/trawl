@@ -46,6 +46,31 @@
   let hideTimer = 0;
 
   const sourceOf = (img) => img.currentSrc || img.src;
+
+  // The picture on screen is often a small copy: save the largest one its srcset offers.
+  const largestOf = (img) => {
+    let best = sourceOf(img);
+    let bestScore = 0;
+    let listed = false;
+    // Same pattern as the scanner: addresses may contain commas.
+    for (const [, address, rest] of (img.getAttribute('srcset') || '').matchAll(/[\s,]*(\S*[^\s,])(,+|\s+[^,]*)?/g)) {
+      const descriptor = (rest || '').replace(/,/g, '').trim() || '1x';
+      const score = (parseFloat(descriptor) || 1) * (descriptor.endsWith('w') ? 1 : 1000);
+      let url;
+      try {
+        url = new URL(address, document.baseURI).href;
+      } catch {
+        continue;
+      }
+      if (url === sourceOf(img)) listed = true;
+      if (/^https?:/.test(url) && score > bestScore) {
+        bestScore = score;
+        best = url;
+      }
+    }
+    // A <picture> may be showing a different image, which the fallback srcset does not describe.
+    return listed ? best : sourceOf(img);
+  };
   const eligible = (img) =>
     img instanceof HTMLImageElement &&
     img.complete &&
@@ -105,7 +130,7 @@
     try {
       const res = await chrome.runtime.sendMessage({
         type: 'trawl:save',
-        url: sourceOf(target),
+        url: largestOf(target),
         alt: target.alt || '',
         pageUrl: location.href
       });
