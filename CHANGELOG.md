@@ -10,6 +10,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 ### Fixed
 
+- Resized images, such as Next.js `/_next/image` addresses, are saved under their own name instead of `image.jpg`.
 - A background image set on the page body itself is found.
 - Links to Wikipedia file pages are no longer listed as images, and GitHub file links save the file, not the web page.
 - On pages extensions may not read, the popup says so instead of "No media found".

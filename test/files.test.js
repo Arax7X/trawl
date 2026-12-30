@@ -112,3 +112,11 @@ test('takes the type from the query when the address has no file ending', () => 
   assert.equal(name('https://cdn.test/a?format=json'), 'a.jpg');
   assert.equal(name('https://cdn.test/a.gif?format=png'), 'a.gif');
 });
+
+test('names a resized image after the file inside the address', () => {
+  const name = (url) => fileNameFor({ url, kind: 'image' }, 0);
+  assert.equal(name('https://shop.test/_next/image?url=%2Fphotos%2Fred-shoe.png&w=640&q=75'), 'red-shoe.png');
+  assert.equal(name('https://cdn.test/resize?src=https%3A%2F%2Fa.test%2Fcat.jpg%3Fv%3D2'), 'cat.jpg');
+  assert.equal(name('https://site.test/photo.jpg?url=other.png'), 'photo.jpg');
+  assert.equal(name('https://site.test/render?url=https%3A%2F%2Fa.test%2Fpage'), 'render.jpg');
+});

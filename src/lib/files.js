@@ -54,6 +54,10 @@ export function fileNameFor(item, index, mime) {
     try {
       const url = new URL(item.url);
       last = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '');
+      // Image resizers such as /_next/image?url=%2Fred-shoe.png carry the real name in the query.
+      const inner = url.searchParams.get('url') || url.searchParams.get('src') || '';
+      const wrapped = inner.split(/[?#]/)[0].split('/').pop();
+      if (!last.includes('.') && /\.(jpe?g|png|gif|webp|avif|svg|mp4|webm|mp3|pdf)$/i.test(wrapped)) last = wrapped;
       // Image servers often name the type only in the query: /media/abc?format=png
       named = (url.searchParams.get('format') || url.searchParams.get('fm') || '').toLowerCase();
     } catch {
