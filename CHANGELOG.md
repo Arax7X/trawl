@@ -4,6 +4,10 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 ## [Unreleased]
 
+### Added
+
+- Images, media and links inside web components (shadow DOM) are found.
+
 ### Fixed
 
 - Links to Wikipedia file pages are no longer listed as images, and GitHub file links save the file, not the web page.

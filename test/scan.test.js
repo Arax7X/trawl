@@ -69,3 +69,13 @@ test('leaves out wiki pages about a file and takes the raw file on GitHub', () =
     ['https://github.com/o/r/raw/main/shot.png', 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Cat.jpg']
   );
 });
+
+test('looks inside shadow roots', () => {
+  const inner = { alt: '', src: 'https://site.test/shadow.jpg', naturalWidth: 300, naturalHeight: 200, hasAttribute: () => false, getAttribute: () => null };
+  const shadow = { querySelectorAll: (s) => (s === 'img' ? [inner] : []) };
+  const body = { getElementsByTagName: () => [] };
+  globalThis.document = { images: [], baseURI: 'https://site.test/', title: '', body, querySelectorAll: (s) => (s === '*' ? [{ shadowRoot: shadow }] : []) };
+  globalThis.location = { href: 'https://site.test/' };
+  globalThis.getComputedStyle = () => ({ backgroundImage: 'none' });
+  assert.deepEqual(scanPage().items.map((item) => item.url), ['https://site.test/shadow.jpg']);
+});

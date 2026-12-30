@@ -76,7 +76,19 @@ export function scanPage() {
     return best;
   };
 
-  for (const img of document.images) {
+  // Web components keep their content in shadow roots, which document queries skip.
+  const shadows = [];
+  const openShadows = (root) => {
+    for (const el of root.querySelectorAll('*')) {
+      if (!el.shadowRoot) continue;
+      shadows.push(el.shadowRoot);
+      openShadows(el.shadowRoot);
+    }
+  };
+  openShadows(document);
+  const all = (selector) => [document, ...shadows].flatMap((root) => [...root.querySelectorAll(selector)]);
+
+  for (const img of [...document.images, ...shadows.flatMap((root) => [...root.querySelectorAll('img')])]) {
     // With srcset the natural size is density-adjusted, so it isn't the file's real size.
     const responsive = img.hasAttribute('srcset');
     const meta = responsive
@@ -93,19 +105,19 @@ export function scanPage() {
     if (lazyBig) add(lazyBig, 'image', { alt: img.alt, source: 'lazy' });
   }
 
-  for (const source of document.querySelectorAll('picture source[srcset], picture source[data-srcset]')) {
+  for (const source of all('picture source[srcset], picture source[data-srcset]')) {
     const big = largestFromSrcset(source.getAttribute('srcset') || source.getAttribute('data-srcset'));
     if (big) add(big, 'image', { source: 'picture' });
   }
 
-  for (const video of document.querySelectorAll('video')) {
+  for (const video of all('video')) {
     const meta = { width: video.videoWidth, height: video.videoHeight, source: 'video' };
     add(video.currentSrc || video.getAttribute('src'), 'video', meta);
     for (const s of video.querySelectorAll('source[src]')) add(s.getAttribute('src'), 'video', meta);
     if (video.poster) add(video.poster, 'image', { source: 'poster' });
   }
 
-  for (const audio of document.querySelectorAll('audio')) {
+  for (const audio of all('audio')) {
     add(audio.currentSrc || audio.getAttribute('src'), 'audio', { source: 'audio' });
     for (const s of audio.querySelectorAll('source[src]')) add(s.getAttribute('src'), 'audio', { source: 'audio' });
   }
@@ -125,13 +137,13 @@ export function scanPage() {
     return url;
   };
 
-  for (const link of document.querySelectorAll('a[href]')) {
+  for (const link of all('a[href]')) {
     const url = fileBehind(absolute(link.getAttribute('href')));
     const kind = url && kindFromUrl(url);
     if (kind) add(url, kind, { alt: link.textContent.trim(), source: 'link' });
   }
 
-  for (const meta of document.querySelectorAll('meta[property="og:image"], meta[name="twitter:image"], meta[property="og:video"]')) {
+  for (const meta of all('meta[property="og:image"], meta[name="twitter:image"], meta[property="og:video"]')) {
     const url = meta.getAttribute('content');
     add(url, meta.getAttribute('property') === 'og:video' ? 'video' : 'image', { source: 'meta' });
   }
@@ -143,7 +155,10 @@ export function scanPage() {
     );
 
   // CSS background images, capped so huge pages stay fast.
-  const elements = document.body ? document.body.getElementsByTagName('*') : [];
+  const elements = [
+    ...(document.body ? document.body.getElementsByTagName('*') : []),
+    ...shadows.flatMap((root) => [...root.querySelectorAll('*')])
+  ];
   const limit = Math.min(elements.length, 4000);
   for (let i = 0; i < limit; i++) {
     const bg = getComputedStyle(elements[i]).backgroundImage;
