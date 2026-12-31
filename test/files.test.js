@@ -131,3 +131,9 @@ test('embedded pictures and sounds keep their real type', () => {
   assert.equal(fileNameFor({ url: 'data:image/bmp;base64,AA==', kind: 'image' }, 0), 'image-1.bmp');
   assert.equal(fileNameFor({ url: 'data:audio/mp4;base64,AA==', kind: 'audio' }, 1), 'audio-2.m4a');
 });
+
+test('fileNameFor keeps the name and ending of an address that is not UTF-8', () => {
+  assert.equal(fileNameFor({ url: 'https://x.com/docs/pr%FCfung.pdf', kind: 'document' }, 0), 'prüfung.pdf');
+  // Control characters would make Chrome refuse the download.
+  assert.ok(!/\p{Cc}/u.test(fileNameFor({ url: 'https://x.com/a%82%E9.png', kind: 'image' }, 0)));
+});

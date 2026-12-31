@@ -49,6 +49,19 @@ export function extFromMime(mime) {
   return MIME_EXT[mime.split(';')[0].trim().toLowerCase()] || null;
 }
 
+/** Decodes %XX in an address. Older sites write accented letters as single bytes, not UTF-8. */
+function decodeName(part) {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part.replace(/%([0-9a-f]{2})/gi, (_, hex) => {
+      const code = parseInt(hex, 16);
+      // Chrome refuses control characters in a file name.
+      return code >= 0x7f && code < 0xa0 ? '-' : String.fromCharCode(code);
+    });
+  }
+}
+
 /** Suggests a file name for one item, without folders. */
 export function fileNameFor(item, index, mime) {
   let base = '';
@@ -62,7 +75,7 @@ export function fileNameFor(item, index, mime) {
     let named = '';
     try {
       const url = new URL(item.url);
-      last = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '');
+      last = decodeName(url.pathname.split('/').filter(Boolean).pop() || '');
       // Image resizers such as /_next/image?url=%2Fred-shoe.png carry the real name in the query.
       const inner = url.searchParams.get('url') || url.searchParams.get('src') || '';
       const wrapped = inner.split(/[?#]/)[0].split('/').pop();

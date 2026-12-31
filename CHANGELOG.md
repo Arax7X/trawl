@@ -11,6 +11,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 ### Fixed
 
+- Files whose address has accented letters in the old single-byte form, such as `pr%FCfung.pdf`, keep their name and ending instead of becoming `document-1.bin`.
 - Embedded BMP, TIFF, HEIC, M4A, FLAC and AAC files are saved with their own ending instead of .jpg or .mp3.
 - Ctrl/⌘+Enter with a file focused no longer unselects that file just before downloading.
 - The hover Save button saves the largest size listed in an image's `srcset`, not the small copy on screen.
