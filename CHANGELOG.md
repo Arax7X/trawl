@@ -2,10 +2,6 @@
 
 All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab before that) are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
-
-- Embedded BMP, TIFF, HEIC, M4A, FLAC and AAC files are saved with their own ending instead of .jpg or .mp3.
-
 ## [Unreleased]
 
 ### Added
@@ -15,6 +11,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 ### Fixed
 
+- Embedded BMP, TIFF, HEIC, M4A, FLAC and AAC files are saved with their own ending instead of .jpg or .mp3.
 - Ctrl/⌘+Enter with a file focused no longer unselects that file just before downloading.
 - The hover Save button saves the largest size listed in an image's `srcset`, not the small copy on screen.
 - Sorting the gallery by name puts photo2 before photo10 and is no longer thrown off by the text after `?` in an address.
