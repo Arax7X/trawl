@@ -126,3 +126,8 @@ test('sorting by name counts numbers and ignores the address around the name', (
   const sorted = urls.map((url) => ({ url, kind: 'image' })).sort(compareNames);
   assert.deepEqual(sorted.map((i) => fileNameFor(i, 0)), ['apple.jpg', 'photo2.jpg', 'photo10.jpg']);
 });
+
+test('embedded pictures and sounds keep their real type', () => {
+  assert.equal(fileNameFor({ url: 'data:image/bmp;base64,AA==', kind: 'image' }, 0), 'image-1.bmp');
+  assert.equal(fileNameFor({ url: 'data:audio/mp4;base64,AA==', kind: 'audio' }, 1), 'audio-2.m4a');
+});

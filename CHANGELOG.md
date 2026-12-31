@@ -2,6 +2,10 @@
 
 All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab before that) are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Embedded BMP, TIFF, HEIC, M4A, FLAC and AAC files are saved with their own ending instead of .jpg or .mp3.
+
 ## [Unreleased]
 
 ### Added
