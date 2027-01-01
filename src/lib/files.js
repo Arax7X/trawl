@@ -36,7 +36,8 @@ export function sanitize(part) {
     part
       // Chrome refuses a file name with invisible formatting characters.
       .replace(/\p{Cf}+/gu, '')
-      .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-')
+      // Also the control characters and non-characters that mis-encoded pages leave behind.
+      .replace(/[\\/:*?"<>|\p{Cc}\p{Noncharacter_Code_Point}]+/gu, '-')
       .replace(/\s+/g, ' ')
       .replace(/^[.\s~-]+|[.\s~-]+$/g, '')
       .replace(/^(.{0,80}).*$/su, '$1') || 'file'

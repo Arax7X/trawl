@@ -40,3 +40,8 @@ test('lists presentation, OpenDocument and tar files', () => {
   assert.deepEqual(found.map((item) => item.kind), Array(links.length).fill('document'));
   assert.equal(fileNameFor(found[5], 0), 'f.tar.gz');
 });
+
+test('takes out characters that Chrome refuses in a file name', () => {
+  const [item] = scan([['/f/1', 'p\u0081q\u0085r\ufffe\u007fs.jpg']]);
+  assert.equal(fileNameFor(item, 0), 'p-q-r-s.jpg');
+});
