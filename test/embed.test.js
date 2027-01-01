@@ -24,3 +24,16 @@ test('finds documents shown inside the page by object, embed and iframe', () => 
     ['document', 'https://site.test/deck.pdf#page=2']
   ]);
 });
+
+test('finds a video that loads only on scroll and an image inside SVG', () => {
+  const video = { videoWidth: 0, videoHeight: 0, poster: '', getAttribute: () => null, querySelectorAll: () => [element({ 'data-src': 'lazy.mp4' })] };
+  const found = scan({
+    video: [video],
+    'svg image': [element({ href: 'map.png' }), element({ 'xlink:href': 'old.png' })]
+  });
+  assert.deepEqual(found, [
+    ['video', 'https://site.test/lazy.mp4'],
+    ['image', 'https://site.test/map.png'],
+    ['image', 'https://site.test/old.png']
+  ]);
+});

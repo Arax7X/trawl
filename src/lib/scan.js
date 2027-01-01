@@ -112,9 +112,14 @@ export function scanPage() {
 
   for (const video of all('video')) {
     const meta = { width: video.videoWidth, height: video.videoHeight, source: 'video' };
-    add(video.currentSrc || video.getAttribute('src'), 'video', meta);
-    for (const s of video.querySelectorAll('source[src]')) add(s.getAttribute('src'), 'video', meta);
+    add(video.currentSrc || video.getAttribute('src') || video.getAttribute('data-src'), 'video', meta);
+    // Lazy loaders keep the address in data-src until the video scrolls into view.
+    for (const s of video.querySelectorAll('source')) add(s.getAttribute('src') || s.getAttribute('data-src'), 'video', meta);
     if (video.poster) add(video.poster, 'image', { source: 'poster' });
+  }
+
+  for (const image of all('svg image')) {
+    add(image.getAttribute('href') || image.getAttribute('xlink:href'), 'image', { source: 'svg' });
   }
 
   for (const audio of all('audio')) {
