@@ -175,6 +175,16 @@ export function scanPage() {
       hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff)) : char || ''
     );
 
+  // Lazy loaders set some backgrounds only once they are scrolled to.
+  for (const el of all('[data-bg], [data-background], [data-background-image]')) {
+    for (const attr of ['data-bg', 'data-background', 'data-background-image']) {
+      const value = (el.getAttribute(attr) || '').trim().replace(/^url\(\s*["']?(.*?)["']?\s*\)$/, '$1');
+      // The same names also hold colours and settings, so only an image address counts.
+      const url = absolute(value);
+      if (url && kindFromUrl(url) === 'image') add(url, 'image', { source: 'lazy' });
+    }
+  }
+
   // CSS background images, capped so huge pages stay fast.
   const elements = [
     ...(document.body ? [document.documentElement, document.body, ...document.body.getElementsByTagName('*')] : []),

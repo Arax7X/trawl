@@ -37,3 +37,18 @@ test('finds a video that loads only on scroll and an image inside SVG', () => {
     ['image', 'https://site.test/old.png']
   ]);
 });
+
+test('finds backgrounds a lazy loader has not set yet, and skips colours and settings', () => {
+  const found = scan({
+    '[data-bg], [data-background], [data-background-image]': [
+      element({ 'data-bg': 'hero.jpg' }),
+      element({ 'data-background-image': "url('banner.webp')" }),
+      element({ 'data-background': '#ff8800' }),
+      element({ 'data-bg': 'dark' })
+    ]
+  });
+  assert.deepEqual(found, [
+    ['image', 'https://site.test/hero.jpg'],
+    ['image', 'https://site.test/banner.webp']
+  ]);
+});
