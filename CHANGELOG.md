@@ -8,6 +8,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 - Shift+click selects every file from the last clicked one to this one, in the popup and the gallery.
 - Images, media and links inside web components (shadow DOM) are found.
+- PDFs and other files shown inside the page with `<object>`, `<embed>` or `<iframe>` are found.
 
 ### Fixed
 

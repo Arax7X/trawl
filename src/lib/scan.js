@@ -143,6 +143,13 @@ export function scanPage() {
     if (kind) add(url, kind, { alt: link.textContent.trim(), source: 'link' });
   }
 
+  // Documents and media shown inside the page, such as an embedded PDF viewer.
+  for (const el of all('object[data], embed[src], iframe[src]')) {
+    const url = absolute(el.getAttribute('data') || el.getAttribute('src'));
+    const kind = url && kindFromUrl(url);
+    if (kind) add(url, kind, { source: 'embed' });
+  }
+
   for (const meta of all('meta[property="og:image"], meta[name="twitter:image"], meta[property="og:video"]')) {
     const url = meta.getAttribute('content');
     add(url, meta.getAttribute('property') === 'og:video' ? 'video' : 'image', { source: 'meta' });
