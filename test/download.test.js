@@ -33,3 +33,10 @@ test('names a file as the download link does', () => {
 test('ignores download links that name no file type, or a web page', () => {
   assert.deepEqual(scan([['/get/9', ''], ['/get/10', 'backup'], ['/save', 'page.html'], ['/api/1', null]]), []);
 });
+
+test('lists presentation, OpenDocument and tar files', () => {
+  const links = ['a.ppt', 'b.odt', 'c.ods', 'd.odp', 'e.rtf', 'f.tar.gz', 'g.tar'].map((href) => [href, null]);
+  const found = scan(links);
+  assert.deepEqual(found.map((item) => item.kind), Array(links.length).fill('document'));
+  assert.equal(fileNameFor(found[5], 0), 'f.tar.gz');
+});

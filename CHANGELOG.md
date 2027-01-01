@@ -11,6 +11,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 - PDFs and other files shown inside the page with `<object>`, `<embed>` or `<iframe>` are found.
 - Videos that load only on scroll (`data-src`) and images drawn inside SVG are found.
 - Links marked as downloads, such as `<a download="report.pdf" href="/export/123">`, are listed and saved under that name.
+- Links to `.ppt`, OpenDocument, `.rtf`, `.tar` and `.gz` files are listed.
 
 ### Fixed
 

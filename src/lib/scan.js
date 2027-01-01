@@ -5,7 +5,7 @@ export function scanPage() {
     image: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'ico', 'tif', 'tiff'],
     video: ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'ogv', 'm3u8'],
     audio: ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'flac', 'aac', 'opus'],
-    document: ['pdf', 'zip', 'rar', '7z', 'csv', 'xlsx', 'xls', 'docx', 'doc', 'pptx', 'txt', 'json', 'epub']
+    document: ['pdf', 'zip', 'rar', '7z', 'csv', 'xlsx', 'xls', 'docx', 'doc', 'pptx', 'ppt', 'odt', 'ods', 'odp', 'rtf', 'txt', 'json', 'epub', 'gz', 'tar']
   };
   const found = new Map();
 
