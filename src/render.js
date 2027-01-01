@@ -69,7 +69,7 @@ export function renderGrid(container, items, selected, onToggle, { autoplay = fa
       glyph.className = 'glyph';
       let name = '';
       try {
-        name = decodeURIComponent(new URL(item.url).pathname.split('/').pop() || '');
+        name = item.name || decodeURIComponent(new URL(item.url).pathname.split('/').pop() || '');
       } catch {
         name = '';
       }
@@ -133,7 +133,7 @@ export function renderGrid(container, items, selected, onToggle, { autoplay = fa
 function describe(item) {
   let name = '';
   try {
-    name = decodeURIComponent(new URL(item.url).pathname.split('/').pop() || '');
+    name = item.name || decodeURIComponent(new URL(item.url).pathname.split('/').pop() || '');
   } catch {
     name = '';
   }

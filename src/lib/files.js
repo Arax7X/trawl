@@ -85,6 +85,8 @@ export function fileNameFor(item, index, mime) {
     } catch {
       last = '';
     }
+    // The name the page gave the download beats the one in the address.
+    if (item.name) last = item.name;
     const dot = last.lastIndexOf('.');
     if (dot > 0 && last.length - dot <= 6) {
       base = last.slice(0, dot);

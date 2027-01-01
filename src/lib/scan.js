@@ -43,6 +43,7 @@ export function scanPage() {
     if (url.startsWith('data:') && url.length > 4_000_000) return;
     const existing = found.get(url);
     if (existing) {
+      if (!existing.name && meta.name) existing.name = meta.name;
       existing.width = Math.max(existing.width, meta.width || 0);
       existing.height = Math.max(existing.height, meta.height || 0);
       if (!existing.alt && meta.alt) existing.alt = meta.alt;
@@ -54,7 +55,8 @@ export function scanPage() {
       width: meta.width || 0,
       height: meta.height || 0,
       alt: (meta.alt || '').slice(0, 140),
-      source: meta.source || kind
+      source: meta.source || kind,
+      ...(meta.name && { name: meta.name })
     });
   };
 
@@ -144,8 +146,15 @@ export function scanPage() {
 
   for (const link of all('a[href]')) {
     const url = fileBehind(absolute(link.getAttribute('href')));
-    const kind = url && kindFromUrl(url);
-    if (kind) add(url, kind, { alt: link.textContent.trim(), source: 'link' });
+    if (!url) continue;
+    // <a download="report.pdf" href="/export/123"> names the file its address does not.
+    const name = (link.getAttribute('download') || '').trim();
+    const ext = (/\.([a-z0-9]{1,5})$/i.exec(name)?.[1] || '').toLowerCase();
+    const named = ext && !/^(html?|php|aspx?)$/.test(ext) ? name : '';
+    const kind =
+      kindFromUrl(url) ||
+      (named && (Object.keys(EXT).find((key) => EXT[key].includes(ext)) || 'document'));
+    if (kind) add(url, kind, { alt: link.textContent.trim(), source: 'link', name: named });
   }
 
   // Documents and media shown inside the page, such as an embedded PDF viewer.

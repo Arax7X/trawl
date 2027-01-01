@@ -70,7 +70,7 @@ export function filterItems(items, { kind = 'all', query = '', minSize = 0, kind
       if (!known && hideUnknownSize) return false;
       if (known && Math.max(item.width, item.height) < minSize) return false;
     }
-    if (q && !item.url.toLowerCase().includes(q) && !(item.alt || '').toLowerCase().includes(q)) return false;
+    if (q && ![item.url, item.alt, item.name].some((text) => (text || '').toLowerCase().includes(q))) return false;
     return true;
   });
 }
