@@ -79,3 +79,18 @@ test('finds a background image set on the page body', () => {
   globalThis.getComputedStyle = (el) => ({ backgroundImage: el === body ? 'url("paper.png")' : 'none' });
   assert.deepEqual(scanPage().items.map((item) => item.url), ['https://site.test/shadow.jpg', 'https://site.test/paper.png']);
 });
+
+test('lists an og:video only when it is a video file, not a player page', () => {
+  const meta = (property, content) => ({ getAttribute: (name) => (name === 'property' ? property : name === 'content' ? content : null) });
+  const scanMeta = (video, type) => {
+    const videos = [meta('og:video', video)];
+    const types = type ? [meta('og:video:type', type)] : [];
+    globalThis.document = { images: [], baseURI: 'https://site.test/', title: '', body: null, querySelectorAll: (s) => (s === 'meta[property="og:video:type"]' ? types : s.startsWith('meta[') ? videos : []) };
+    globalThis.location = { href: 'https://site.test/' };
+    return scanPage().items.map((item) => item.url);
+  };
+  assert.deepEqual(scanMeta('https://www.youtube.com/embed/abc', 'text/html'), []);
+  assert.deepEqual(scanMeta('https://player.site.test/v/1'), []);
+  assert.deepEqual(scanMeta('/clip.mp4'), ['https://site.test/clip.mp4']);
+  assert.deepEqual(scanMeta('https://cdn.test/stream/1', 'video/mp4'), ['https://cdn.test/stream/1']);
+});

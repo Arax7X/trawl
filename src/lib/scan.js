@@ -164,9 +164,14 @@ export function scanPage() {
     if (kind) add(url, kind, { source: 'embed' });
   }
 
+  // og:video is often a player page (YouTube, Vimeo), which would be saved as a broken video.
+  const types = all('meta[property="og:video:type"]').map((m) => (m.getAttribute('content') || '').trim().toLowerCase());
+  const videoType = types.length > 0 && types.every((type) => type.startsWith('video/'));
   for (const meta of all('meta[property="og:image"], meta[name="twitter:image"], meta[property="og:video"]')) {
-    const url = meta.getAttribute('content');
-    add(url, meta.getAttribute('property') === 'og:video' ? 'video' : 'image', { source: 'meta' });
+    const url = absolute(meta.getAttribute('content'));
+    const video = meta.getAttribute('property') === 'og:video';
+    if (video && !videoType && !(url && kindFromUrl(url) === 'video')) continue;
+    add(url, video ? 'video' : 'image', { source: 'meta' });
   }
 
   // Quotes and line breaks come back from CSS with backslashes, as in inline SVG.

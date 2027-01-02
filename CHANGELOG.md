@@ -16,6 +16,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 
 ### Fixed
 
+- Video player pages that sites name in `og:video`, as YouTube and Vimeo do, are no longer listed as videos.
 - In Firefox, images embedded in the page (`data:` addresses) can be downloaded.
 - In Firefox, switching on the hover Save button can ask for site access.
 - Downloads no longer fail when a file name holds control characters left behind by a wrongly encoded page.
