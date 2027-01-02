@@ -136,6 +136,13 @@ export function scanPage() {
       const { hostname, pathname } = new URL(url);
       // MediaWiki sites such as Wikipedia: /wiki/File:Cat.jpg is the page, not the picture.
       if (/\/wiki\/[^/]*(:|%3a)[^/]*$/i.test(pathname)) return null;
+      // A Dropbox share link shows a preview page unless it asks for the download.
+      if (/^(www\.)?dropbox\.com$/.test(hostname) && /^\/(s|scl\/fi)\//.test(pathname)) {
+        const share = new URL(url);
+        share.searchParams.delete('raw');
+        share.searchParams.set('dl', '1');
+        return share.href;
+      }
       // GitHub shows /blob/ addresses as a page; /raw/ is the file itself.
       if (hostname === 'github.com') return url.replace(/^(https?:\/\/github\.com\/[^/]+\/[^/]+)\/blob\//, '$1/raw/');
     } catch {

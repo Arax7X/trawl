@@ -94,3 +94,10 @@ test('lists an og:video only when it is a video file, not a player page', () => 
   assert.deepEqual(scanMeta('/clip.mp4'), ['https://site.test/clip.mp4']);
   assert.deepEqual(scanMeta('https://cdn.test/stream/1', 'video/mp4'), ['https://cdn.test/stream/1']);
 });
+
+test('asks Dropbox for the file, not its preview page', () => {
+  assert.deepEqual(
+    scanLinks(['https://www.dropbox.com/s/abc/report.pdf?dl=0', 'https://www.dropbox.com/scl/fi/x1/photo.jpg?rlkey=k9&raw=0', 'https://dropbox.com.evil.test/s/abc/a.pdf?dl=0']),
+    ['https://www.dropbox.com/s/abc/report.pdf?dl=1', 'https://www.dropbox.com/scl/fi/x1/photo.jpg?rlkey=k9&dl=1', 'https://dropbox.com.evil.test/s/abc/a.pdf?dl=0']
+  );
+});
