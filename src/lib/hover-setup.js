@@ -34,10 +34,12 @@ async function unregister() {
  * Returns the resulting state.
  */
 export async function setHoverEnabled(on) {
+  // Ask before anything else is awaited: Firefox only allows the request while it
+  // is still handling the click.
+  const asked = on ? chrome.permissions.request(ORIGINS) : null;
   const settings = await loadSettings();
   if (on) {
-    const granted = await chrome.permissions.request(ORIGINS);
-    if (!granted) {
+    if (!(await asked)) {
       await saveSettings({ ...settings, hoverButton: false });
       return false;
     }
