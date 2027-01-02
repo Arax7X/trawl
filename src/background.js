@@ -1,7 +1,7 @@
 // Service worker: saves single images for the hover button, and keeps the
 // hover script registration in sync with settings and permissions.
 import { fileNameFor, folderFor } from './lib/files.js';
-import { loadSettings } from './lib/core.js';
+import { download, loadSettings } from './lib/core.js';
 import { syncHoverScript } from './lib/hover-setup.js';
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
@@ -21,7 +21,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       const settings = await loadSettings();
       const folder = folderFor(settings.folderTemplate, msg.pageUrl || sender.tab.url || '');
       const name = fileNameFor({ url, kind: 'image', alt: msg.alt || '' }, 0);
-      await chrome.downloads.download({
+      await download({
         url,
         filename: folder ? `${folder}/${name}` : name,
         conflictAction: 'uniquify'

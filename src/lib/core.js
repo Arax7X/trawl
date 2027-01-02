@@ -81,6 +81,23 @@ export function countByKind(items) {
   return counts;
 }
 
+/**
+ * chrome.downloads.download, with a second try for embedded files: Firefox refuses
+ * data: addresses there, but takes a blob: address made from the same bytes.
+ */
+export async function download(options) {
+  try {
+    return await chrome.downloads.download(options);
+  } catch (err) {
+    // Chrome's service worker cannot make blob: addresses, and takes data: ones anyway.
+    if (!options.url.startsWith('data:') || !URL.createObjectURL) throw err;
+    const url = URL.createObjectURL(await (await fetch(options.url)).blob());
+    const id = await chrome.downloads.download({ ...options, url });
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return id;
+  }
+}
+
 /** Sends each item to the browser's download manager. */
 export async function downloadItems(items, scan, settings) {
   const folder = folderFor(settings.folderTemplate, scan.pageUrl);
@@ -88,7 +105,7 @@ export async function downloadItems(items, scan, settings) {
   let ok = 0;
   for (let i = 0; i < items.length; i++) {
     try {
-      await chrome.downloads.download({
+      await download({
         url: items[i].url,
         filename: folder ? `${folder}/${names[i]}` : names[i],
         conflictAction: 'uniquify'
