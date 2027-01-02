@@ -10,6 +10,7 @@ All notable changes to Trawl (called Dexter from 0.4.0 to 0.6.0, and Atlas Grab 
 - Images, media and links inside web components (shadow DOM) are found.
 - PDFs and other files shown inside the page with `<object>`, `<embed>` or `<iframe>` are found.
 - Videos that load only on scroll (`data-src`) and images drawn inside SVG are found.
+- Audio that loads only on scroll (`data-src`) is found.
 - Backgrounds that load only on scroll (`data-bg`, `data-background`, `data-background-image`) are found.
 - Links marked as downloads, such as `<a download="report.pdf" href="/export/123">`, are listed and saved under that name.
 - Links to `.ppt`, OpenDocument, `.rtf`, `.tar` and `.gz` files are listed.

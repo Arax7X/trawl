@@ -125,8 +125,8 @@ export function scanPage() {
   }
 
   for (const audio of all('audio')) {
-    add(audio.currentSrc || audio.getAttribute('src'), 'audio', { source: 'audio' });
-    for (const s of audio.querySelectorAll('source[src]')) add(s.getAttribute('src'), 'audio', { source: 'audio' });
+    add(audio.currentSrc || audio.getAttribute('src') || audio.getAttribute('data-src'), 'audio', { source: 'audio' });
+    for (const s of audio.querySelectorAll('source')) add(s.getAttribute('src') || s.getAttribute('data-src'), 'audio', { source: 'audio' });
   }
 
   // Some links that end like a file open a web page about it instead.

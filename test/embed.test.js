@@ -52,3 +52,12 @@ test('finds backgrounds a lazy loader has not set yet, and skips colours and set
     ['image', 'https://site.test/banner.webp']
   ]);
 });
+
+test('finds audio that loads only on scroll', () => {
+  const audio = (own, sources = []) => ({ ...element(own), querySelectorAll: () => sources.map(element) });
+  const found = scan({ audio: [audio({ 'data-src': 'one.mp3' }), audio({}, [{ 'data-src': 'two.ogg' }])] });
+  assert.deepEqual(found, [
+    ['audio', 'https://site.test/one.mp3'],
+    ['audio', 'https://site.test/two.ogg']
+  ]);
+});
